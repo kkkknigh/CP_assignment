@@ -9,7 +9,7 @@ from cores.optimization import (prepare_tensors, init_lights, create_optimizer,
 from cores.blinn_phong import render_np
 
 
-def save_compare_image(path, input_id, maps, light_position, light_intensity):
+def save_compare_image(path, input_id, maps, light_position, light_intensity, device):
     compare_dir = os.path.join(path, 'output', 'task2', 'task2_compare')
     os.makedirs(compare_dir, exist_ok=True)
 
@@ -17,7 +17,7 @@ def save_compare_image(path, input_id, maps, light_position, light_intensity):
                             cv.IMREAD_UNCHANGED)
     target = target_srgb.astype(np.float32) / 255.0
     target_linear = gamma_decode(target)
-    tensors = prepare_tensors(maps, target_linear, 'cuda')
+    tensors = prepare_tensors(maps, target_linear, device)
 
     _, _, rendered_linear = render_np(
         tensors['world_xyz'].cpu().numpy(),
@@ -90,7 +90,7 @@ def main(path, input_id):
     # 6. 保存结果
     save_lights(os.path.join(path, 'output', 'task2', 'task2-%d.txt' % input_id),
                 light_position, light_intensity)
-    save_compare_image(path, input_id, maps, light_position, light_intensity)
+    save_compare_image(path, input_id, maps, light_position, light_intensity, device)
 
 
 if __name__ == '__main__':

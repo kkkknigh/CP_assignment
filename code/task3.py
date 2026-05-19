@@ -18,6 +18,9 @@ COMPARE_DIR = os.path.join(DATA_DIR, 'compare')
 # 预训练模型使用的固定输入尺寸。
 H, W = 240, 320
 
+# Task 1 一共渲染 4 张图像，Task 3 逐张整理成第三方模型的测试场景。
+TASK1_IDS = range(4)
+
 
 def _bgr2rgb(arr):
     if arr.ndim == 3 and arr.shape[2] == 3:
@@ -45,7 +48,7 @@ def prepare_data():
 
     maps = load_scene_maps(BASE)
 
-    for input_id in range(4):
+    for input_id in TASK1_IDS:
         scene = f'scene_{input_id}'
         d = os.path.join(DATA_DIR, 'main_xml', scene)
         os.makedirs(d, exist_ok=True)
@@ -85,7 +88,7 @@ def prepare_data():
         open(os.path.join(d, 'imenv_0.hdr'), 'w').close()
 
     with open(os.path.join(DATA_DIR, 'test.txt'), 'w') as f:
-        for input_id in range(4):
+        for input_id in TASK1_IDS:
             f.write(f'scene_{input_id}\n')
 
 
@@ -135,7 +138,7 @@ def make_compare_images():
     """生成 输入 / 重建 / 差异 的对比图。"""
     os.makedirs(COMPARE_DIR, exist_ok=True)
 
-    for scene_id in range(4):
+    for scene_id in TASK1_IDS:
         target_path = os.path.join(DATA_DIR, 'main_xml', f'scene_{scene_id}', 'im_0.hdr')
         target = cv.imread(target_path, cv.IMREAD_UNCHANGED)
         if target is None:
